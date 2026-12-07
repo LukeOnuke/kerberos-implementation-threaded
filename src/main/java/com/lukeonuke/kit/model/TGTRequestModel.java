@@ -1,12 +1,12 @@
 package com.lukeonuke.kit.model;
 
 public class TGTRequestModel implements RequestInterface{
-    public byte[] passwordHash;
+    public byte[] encryptedTimestamp;
     public String userName;
 
     public TGTRequestModel(String userName, byte[] passwordHash) {
         this.userName = userName;
-        this.passwordHash = passwordHash;
+        this.encryptedTimestamp = passwordHash;
     }
 
     public TGTRequestModel() {

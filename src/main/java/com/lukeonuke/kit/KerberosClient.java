@@ -25,7 +25,7 @@ public class KerberosClient {
         String username = "alice";
         String password = "alice";
         final MessageDigest md = MessageDigest.getInstance("MD5");
-        final ObjectMapper mapper = new ObjectMapper();
+        final ObjectMapper om = new ObjectMapper();
         TGTResponse tgtResponse = null;
         byte[] sa = null;
 
@@ -35,26 +35,24 @@ public class KerberosClient {
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
 
-
             byte[] passwordHash = md.digest(password.getBytes(StandardCharsets.UTF_8));
-            System.out.println(mapper.writeValueAsString(
-                    new RequestModel(
-                            RequestModel.RequestType.AS,
-                            mapper.writeValueAsString(new TGTRequestModel(username, passwordHash))
-                    )
-            ));
             out.println(
-                    mapper.writeValueAsString(
+                    om.writeValueAsString(
                             new RequestModel(
                                     RequestModel.RequestType.AS,
-                                    mapper.writeValueAsString(new TGTRequestModel(username, passwordHash))
+                                    om.writeValueAsString(
+                                            new TGTRequestModel(
+                                                    username,
+                                                    CryptoService.encrypt(om.writeValueAsBytes(Instant.now()), passwordHash)
+                                            )
+                                    )
                             )
                     )
             );
             System.out.println("TX - TGTRequestModel");
             String tgtResponseRaw = in.readLine();
             System.out.println(tgtResponseRaw);
-            tgtResponse = mapper.readValue(tgtResponseRaw, TGTResponse.class);
+            tgtResponse = om.readValue(tgtResponseRaw, TGTResponse.class);
             System.out.println("TGT: " + TextService.hex(tgtResponse.tgt));
             sa = CryptoService.decrypt(tgtResponse.sa_ct, passwordHash);
             System.out.println("Sa: " + TextService.hex(sa));
@@ -74,10 +72,10 @@ public class KerberosClient {
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
             out.println(
-                    mapper.writeValueAsString(
+                    om.writeValueAsString(
                             new RequestModel(
                                     RequestModel.RequestType.TGS,
-                                    mapper.writeValueAsString(new TicketRequestModel(
+                                    om.writeValueAsString(new TicketRequestModel(
                                             CryptoService.encrypt(Instant.now().toString().getBytes(StandardCharsets.UTF_8), sa),
                                             username,
                                             "bob",
@@ -90,7 +88,7 @@ public class KerberosClient {
             ;
             System.out.println("TX - TicketRequest");
 
-            TicketResponseModel ticketResponse = mapper.readValue(in.readLine(), TicketResponseModel.class);
+            TicketResponseModel ticketResponse = om.readValue(in.readLine(), TicketResponseModel.class);
             System.out.println("RX - TicketResponse");
             System.out.println("Service Ticket: " + TextService.hex(ticketResponse.serviceTicket));
             byte[] k_ab = CryptoService.decrypt(ticketResponse.k_ab, sa);

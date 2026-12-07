@@ -1,11 +1,9 @@
 package com.lukeonuke.kit.handler;
 
-import com.lukeonuke.kit.model.IdentityModel;
-import com.lukeonuke.kit.model.ServiceTicketModel;
-import com.lukeonuke.kit.model.TicketRequestModel;
-import com.lukeonuke.kit.model.TicketResponseModel;
+import com.lukeonuke.kit.model.*;
 import com.lukeonuke.kit.service.ConfigurationService;
 import com.lukeonuke.kit.service.CryptoService;
+import com.lukeonuke.kit.service.UserService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.nio.ByteBuffer;
@@ -27,9 +25,11 @@ public class TGSRequestHandler implements ServerRequestHandler<TicketRequestMode
             byte[] k_ab = CryptoService.generateRandomArray(16);
             // Tiket za boba
             ServiceTicketModel serviceTicket = new ServiceTicketModel(identity.getUserName(), k_ab, Instant.now());
-            //  Bobov kljuc, medjutim trenutno nemam sistem baze podataka korisnika
-            // pa generisem nasumican kljuc.
-            byte[] kb = CryptoService.generateRandomArray(16);
+            //  Bobov kljuc
+            UserService us = UserService.getInstance();
+            UserModel bob = us.getUser(ticketRequest.username);
+            if(bob == null) throw new SecurityException("User with username " + ticketRequest.username + " doesnt exist");
+            byte[] kb = bob.getPasswordHash();
             // Posalji odgovor sa tiketom za boba i sesijskim kljucem izmedju boba i alise
 
             return new TicketResponseModel(
