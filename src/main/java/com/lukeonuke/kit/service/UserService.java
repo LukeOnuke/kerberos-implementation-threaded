@@ -18,6 +18,10 @@ public class UserService {
                 "bob",
                 HexFormat.of().parseHex("9f9d51bc70ef21ca5c14f307980a29d8") //bob
         ));
+        users.put("mailbox", new UserModel(
+                "mailbox",
+                HexFormat.of().parseHex("729e78ea31a64edbe403f9edcbd82602") //mailbox
+        ));
     }
 
     public static UserService getInstance(){

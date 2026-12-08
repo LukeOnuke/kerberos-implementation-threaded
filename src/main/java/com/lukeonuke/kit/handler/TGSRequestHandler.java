@@ -20,6 +20,7 @@ public class TGSRequestHandler implements ServerRequestHandler<TicketRequestMode
         IdentityModel identity = om.readValue(CryptoService.decrypt(ticketRequest.tgt, cs.getKKDCPassword()), IdentityModel.class);
         byte[] sa = identity.getSa();
         if(!ticketRequest.verifyChecksum(sa)) throw new SecurityException("Invalid checksum");
+        if(Instant.now().isAfter(identity.getValidUntil())) throw new SecurityException("TGT identity expired");
 
         Instant timestamp = Instant.parse(new String(CryptoService.decrypt(ticketRequest.challengeResponse, sa)));
         if(Duration.between(timestamp, Instant.now()).abs().compareTo(Duration.ofMillis(200)) < 1){

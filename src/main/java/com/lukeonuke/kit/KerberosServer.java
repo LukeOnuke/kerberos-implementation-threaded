@@ -23,7 +23,6 @@ public class KerberosServer {
         final SecureRandom secureRandom = new SecureRandom();
         ConfigurationService.getInstance();
 
-
         try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Server listening on port " + port + "...");
 
@@ -44,17 +43,17 @@ public class KerberosServer {
                         System.out.println("Request string " + requestString);
 
                         switch (request.getRequestType()) {
-                            case AS -> {
+                            case KERBEROS_AS -> {
                                 TGTRequestModel tgtRequest = om.readValue(request.getRequestBody(), TGTRequestModel.class);
                                 out.println(om.writeValueAsString( new ASRequestHandler().handle(tgtRequest) ));
                             }
-                            case TGS -> {
+                            case KERBEROS_TGS -> {
                                 TicketRequestModel ticketRequest = om.readValue(request.getRequestBody(), TicketRequestModel.class);
                                 out.println(om.writeValueAsString( new TGSRequestHandler().handle(ticketRequest) ));
                             }
                         }
                     } catch (Exception e) {
-                        System.err.println("Socket error: " + e);
+                        System.err.println("Socket error: " + e + " " + e.getMessage());
                         e.printStackTrace();
                     }
                 });
