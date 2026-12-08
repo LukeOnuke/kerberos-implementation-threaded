@@ -1,6 +1,6 @@
 package com.lukeonuke.kit.model;
 
-public class TGTRequestModel implements RequestInterface{
+public class TGTRequestModel extends SignedMessage implements RequestInterface {
     public byte[] encryptedTimestamp;
     public String userName;
 
@@ -10,5 +10,13 @@ public class TGTRequestModel implements RequestInterface{
     }
 
     public TGTRequestModel() {
+    }
+
+    @Override
+    protected byte[][] payloadFields() {
+        return new byte[][]{
+                encryptedTimestamp,
+                utf8(userName)
+        };
     }
 }

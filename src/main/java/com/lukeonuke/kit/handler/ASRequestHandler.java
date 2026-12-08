@@ -5,24 +5,25 @@ import com.lukeonuke.kit.model.UserModel;
 import com.lukeonuke.kit.service.ConfigurationService;
 import com.lukeonuke.kit.service.CryptoService;
 import com.lukeonuke.kit.model.TGTRequestModel;
-import com.lukeonuke.kit.model.TGTResponse;
+import com.lukeonuke.kit.model.TGTResponseModel;
 import com.lukeonuke.kit.service.UserService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 
-public class ASRequestHandler implements ServerRequestHandler<TGTRequestModel, TGTResponse> {
+public class ASRequestHandler implements ServerRequestHandler<TGTRequestModel, TGTResponseModel> {
     @Override
-    public TGTResponse handle(TGTRequestModel tgtRequest) throws Exception {
+    public TGTResponseModel handle(TGTRequestModel tgtRequest) throws Exception {
         UserModel user = UserService.getInstance().getUser(tgtRequest.userName);
-        if(user == null) throw new SecurityException();
+        if(user == null) throw new SecurityException("Invalid user");
         ConfigurationService cs = ConfigurationService.getInstance();
-        ObjectMapper om = new ObjectMapper();
         byte[] passwordHash = user.getPasswordHash();
         byte[] kkdc_hash = cs.getKKDCPassword();
 
+        if(!tgtRequest.verifyChecksum(passwordHash)) throw new SecurityException("Invalid checksum");
+
+        ObjectMapper om = new ObjectMapper();
         Instant timestamp = om.readValue(CryptoService.decrypt(tgtRequest.encryptedTimestamp, passwordHash), Instant.class);
         if(Duration.between(timestamp, Instant.now()).abs().compareTo(Duration.ofMillis(200)) < 1) {
             System.out.println("REQ AUTH OK");
@@ -36,7 +37,9 @@ public class ASRequestHandler implements ServerRequestHandler<TGTRequestModel, T
             byte[] sa_user = om.writeValueAsBytes(new IdentityModel(username, Instant.now(), Instant.now().plus(Duration.ofDays(1)), sa));
             byte[] tgt = CryptoService.encrypt(sa_user, kkdc_hash);
 
-            return new TGTResponse(tgt, sa_Ct);
+            TGTResponseModel response = new TGTResponseModel(tgt, sa_Ct);
+            response.generateChecksum(sa);
+            return response;
         }
         throw new SecurityException();
     }

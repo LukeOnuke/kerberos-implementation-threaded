@@ -21,9 +21,6 @@ public class KerberosServer {
         int port = 5656;
         final ObjectMapper om = new ObjectMapper();
         final SecureRandom secureRandom = new SecureRandom();
-        final String KKDC_PASSWORD = "KKDC";
-        String user = "alice";
-        String password = "TopSecret";
         ConfigurationService.getInstance();
 
 
@@ -41,11 +38,10 @@ public class KerberosServer {
                             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
                             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
                             ) {
-                        System.out.println("1");
                         String requestString = in.readLine();
-                        System.out.println("Request string " + requestString);
                         RequestModel request = om.readValue(requestString, RequestModel.class);
-                        System.out.println("Incomming " + request.getRequestType() + " request from: " + clientSocket.getInetAddress());
+                        System.out.println("Incoming " + request.getRequestType() + " request from: " + clientSocket.getInetAddress() + clientSocket.getPort());
+                        System.out.println("Request string " + requestString);
 
                         switch (request.getRequestType()) {
                             case AS -> {
@@ -69,9 +65,5 @@ public class KerberosServer {
             e.printStackTrace();
         }
 
-    }
-
-    private static void startThread(Runnable runnable) {
-        new Thread(runnable).start();
     }
 }

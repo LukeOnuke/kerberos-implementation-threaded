@@ -1,6 +1,6 @@
 package com.lukeonuke.kit.model;
 
-public class TicketResponseModel {
+public class TicketResponseModel extends SignedMessage{
     public byte[] serviceTicket;
     public byte[] k_ab;
 
@@ -11,5 +11,13 @@ public class TicketResponseModel {
 
     public TicketResponseModel() {
 
+    }
+
+    @Override
+    protected byte[][] payloadFields() {
+        return new byte[][]{
+                serviceTicket,
+                k_ab
+        };
     }
 }

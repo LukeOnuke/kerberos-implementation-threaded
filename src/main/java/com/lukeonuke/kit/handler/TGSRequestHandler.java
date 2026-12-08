@@ -18,8 +18,10 @@ public class TGSRequestHandler implements ServerRequestHandler<TicketRequestMode
         ConfigurationService cs = ConfigurationService.getInstance();
         ObjectMapper om = new ObjectMapper();
         IdentityModel identity = om.readValue(CryptoService.decrypt(ticketRequest.tgt, cs.getKKDCPassword()), IdentityModel.class);
+        byte[] sa = identity.getSa();
+        if(!ticketRequest.verifyChecksum(sa)) throw new SecurityException("Invalid checksum");
 
-        Instant timestamp = Instant.parse(new String(CryptoService.decrypt(ticketRequest.challengeResponse, identity.getSa())));
+        Instant timestamp = Instant.parse(new String(CryptoService.decrypt(ticketRequest.challengeResponse, sa)));
         if(Duration.between(timestamp, Instant.now()).abs().compareTo(Duration.ofMillis(200)) < 1){
             // Sesijski kljuc za alisu i boba
             byte[] k_ab = CryptoService.generateRandomArray(16);
@@ -27,15 +29,17 @@ public class TGSRequestHandler implements ServerRequestHandler<TicketRequestMode
             ServiceTicketModel serviceTicket = new ServiceTicketModel(identity.getUserName(), k_ab, Instant.now());
             //  Bobov kljuc
             UserService us = UserService.getInstance();
-            UserModel bob = us.getUser(ticketRequest.username);
-            if(bob == null) throw new SecurityException("User with username " + ticketRequest.username + " doesnt exist");
+            UserModel bob = us.getUser(ticketRequest.targetUsername);
+            if(bob == null) throw new SecurityException("User with username " + ticketRequest.targetUsername + " doesnt exist");
             byte[] kb = bob.getPasswordHash();
             // Posalji odgovor sa tiketom za boba i sesijskim kljucem izmedju boba i alise
 
-            return new TicketResponseModel(
-                            CryptoService.encrypt(om.writeValueAsBytes(serviceTicket), kb),
-                            CryptoService.encrypt(k_ab, identity.getSa())
-                    );
+            TicketResponseModel responseModel = new TicketResponseModel(
+                    CryptoService.encrypt(om.writeValueAsBytes(serviceTicket), kb),
+                    CryptoService.encrypt(k_ab, sa)
+            );
+            responseModel.generateChecksum(sa);
+            return responseModel;
 
         }
         return null;
