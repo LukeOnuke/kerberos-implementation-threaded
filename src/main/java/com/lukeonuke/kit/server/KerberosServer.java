@@ -1,0 +1,44 @@
+package com.lukeonuke.kit.server;
+
+import com.lukeonuke.kit.common.service.SocketServerService;
+import com.lukeonuke.kit.server.handler.ASRequestHandler;
+import com.lukeonuke.kit.server.handler.TGSRequestHandler;
+import com.lukeonuke.kit.common.model.RequestModel;
+import com.lukeonuke.kit.common.model.TGTRequestModel;
+import com.lukeonuke.kit.common.model.TicketRequestModel;
+import com.lukeonuke.kit.server.service.ConfigurationService;
+import tools.jackson.databind.ObjectMapper;
+
+public class KerberosServer {
+    public static void main(String[] args) {
+        int port = 5656;
+        final ObjectMapper om = new ObjectMapper();
+        ConfigurationService.getInstance();
+
+        final ASRequestHandler asRequestHandler = new ASRequestHandler();
+        final TGSRequestHandler tgsRequestHandler = new TGSRequestHandler();
+
+        SocketServerService.startServer(port, (in, out) -> {
+            String requestString = null;
+            try {
+                requestString = in.readLine();
+                RequestModel request = om.readValue(requestString, RequestModel.class);
+
+                switch (request.getRequestType()) {
+                    case KERBEROS_AS -> {
+                        TGTRequestModel tgtRequest = om.readValue(request.getRequestBody(), TGTRequestModel.class);
+                        out.println(om.writeValueAsString( asRequestHandler.handle(tgtRequest) ));
+                    }
+                    case KERBEROS_TGS -> {
+                        TicketRequestModel ticketRequest = om.readValue(request.getRequestBody(), TicketRequestModel.class);
+                        out.println(om.writeValueAsString( tgsRequestHandler.handle(ticketRequest) ));
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("=> Internal server error " + e.getClass().getCanonicalName() + ": " + e.getMessage());
+                System.err.println("Full requestString: " + requestString);
+            }
+        });
+    }
+
+}
