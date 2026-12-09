@@ -10,7 +10,6 @@ import com.lukeonuke.kit.server.handler.ServerRequestHandler;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-import java.time.Instant;
 import java.util.ArrayList;
 
 public class MailboxRequestHandler implements ServerRequestHandler<MailboxRequest, MailboxResponse> {
@@ -18,14 +17,14 @@ public class MailboxRequestHandler implements ServerRequestHandler<MailboxReques
     public MailboxResponse handle(MailboxRequest mailboxRequest) throws Exception {
         final ObjectMapper om = new ObjectMapper();
 
-        String username = mailboxRequest.getUser();
+        String sender = mailboxRequest.getUser();
         final ClientStateService css = ClientStateService.getInstance();
         final byte[] ka = css.getKa();
 
         final ServiceTicketModel serviceTicket = om.readValue(CryptoService.decrypt(mailboxRequest.getTicket(), ka), ServiceTicketModel.class);
-        if(!serviceTicket.verifyChecksum(ka)) throw new SecurityException("Invalid checksum!");
+        serviceTicket.throwExceptionIfChecksumInvalid(ka);
         if (!serviceTicket.isValid()) throw new SecurityException("Expired service ticket!");
-        if (!username.equals(serviceTicket.getTargetUsername())) throw new SecurityException("Presented user does not own the service ticket!");
+        if (!sender.equals(serviceTicket.getUsername())) throw new SecurityException("Presented user does not own the service ticket!");
 
         final byte[] serviceKey = serviceTicket.getK_ab();
 
@@ -35,14 +34,15 @@ public class MailboxRequestHandler implements ServerRequestHandler<MailboxReques
 
         MailboxResponse response = new MailboxResponse();
         PostOfficeService pos = PostOfficeService.getInstance();
-        if(targetUser.equals(username)){ // Ako su target i username isti, vrati poruke korisnika
-            response.setMail(pos.getPost(username));
+        if(targetUser.equals(sender)){ // Ako su target i sender isti, vrati poruke korisnika
+            response.setMail(pos.getPost(sender));
         }else {
             pos.addPost(targetUser, messages);
             response.setMail(new ArrayList<>());
         }
         response.setTimestamp(CryptoService.generateTimestamp(serviceKey));
         response.generateChecksum(serviceKey);
-        return null;
+        System.out.println(om.writeValueAsString(response));
+        return response;
     }
 }

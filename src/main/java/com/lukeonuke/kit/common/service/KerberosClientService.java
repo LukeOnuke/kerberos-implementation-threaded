@@ -133,11 +133,12 @@ public class KerberosClientService {
             TicketResponseModel ticketResponse = om.readValue(in.readLine(), TicketResponseModel.class);
             System.out.println("RX - TicketResponse");
             if(!ticketResponse.verifyChecksum(sa)) throw new SecurityException("Invalid checksum!");
+            ticketResponse.k_ab = CryptoService.decrypt(ticketResponse.k_ab, sa);
             css.addTicket(target, ticketResponse);
 
             System.out.println(" ==> Result of ticketGrantingService(" + target + ") <== ");
             System.out.println("Service Ticket: " + TextService.hex(ticketResponse.serviceTicket));
-            byte[] k_ab = CryptoService.decrypt(ticketResponse.k_ab, sa);
+            byte[] k_ab = ticketResponse.k_ab;
             System.out.println("Session Key between Alice and " + target + ": " + TextService.hex(k_ab));
         });
     }

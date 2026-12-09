@@ -47,6 +47,10 @@ public abstract class SignedMessage {
         return MessageDigest.isEqual(this.checksum, computeHmac(key));
     }
 
+    public void throwExceptionIfChecksumInvalid(byte[] key) throws SecurityException, GeneralSecurityException {
+        if(!verifyChecksum(key)) throw new SecurityException("Invalid checksum!");
+    }
+
     private byte[] computeHmac(byte[] key) throws GeneralSecurityException {
         if (key == null || key.length == 0) {
             throw new IllegalArgumentException("HMAC key must not be null or empty!");

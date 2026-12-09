@@ -3,6 +3,7 @@ package com.lukeonuke.kit.common.model;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import tools.jackson.databind.ObjectMapper;
 
 @NoArgsConstructor
 @Getter
@@ -15,4 +16,10 @@ public class RequestModel {
     }
     RequestType requestType;
     String requestBody;
+
+    public RequestModel(Object req, RequestType type){
+        final ObjectMapper om = new ObjectMapper();
+        this.requestType = type;
+        this.requestBody = om.writeValueAsString(req);
+    }
 }

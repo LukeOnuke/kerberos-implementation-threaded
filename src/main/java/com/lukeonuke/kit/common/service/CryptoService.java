@@ -1,5 +1,6 @@
 package com.lukeonuke.kit.common.service;
 
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.crypto.Cipher;
@@ -45,6 +46,16 @@ public class CryptoService {
         return encrypt(om.writeValueAsBytes(plaintext), key);
     }
 
+    public <T> T decryptObject(byte[] cyphertext, byte[] key, Class<T> valueType) throws GeneralSecurityException {
+        final ObjectMapper om = new ObjectMapper();
+        return om.readValue(CryptoService.decrypt(cyphertext, key), valueType);
+    }
+
+    public <T> T decryptObject(byte[] cyphertext, byte[] key, TypeReference<T> valueTypeRef) throws GeneralSecurityException {
+        final ObjectMapper om = new ObjectMapper();
+        return om.readValue(CryptoService.decrypt(cyphertext, key), valueTypeRef);
+    }
+
     /**
      * Decrypts ciphertext using AES-128 in ECB mode.
      *
@@ -83,9 +94,8 @@ public class CryptoService {
      * @throws GeneralSecurityException Ako je timestamp mator, kljuc neispravan ili providedTimestamp menjan.
      */
     public static void ensureTimestampFresh(byte[] providedTimestamp, byte[] key) throws GeneralSecurityException {
-        final ObjectMapper om = new ObjectMapper();
-        Instant timestamp = om.readValue(CryptoService.decrypt(providedTimestamp, key), Instant.class);
-        if(Duration.between(timestamp, Instant.now()).abs().compareTo(Duration.ofMinutes(1)) > 0) throw new SecurityException("Timestamp too old.");
+        if(Duration.between(decryptTimestamp(providedTimestamp, key), Instant.now()).abs().compareTo(Duration.ofMinutes(1)) > 0)
+            throw new SecurityException("Timestamp too old.");
     }
 
     /**
@@ -98,5 +108,10 @@ public class CryptoService {
     public static byte[] generateTimestamp(byte[] key) throws GeneralSecurityException {
         final ObjectMapper om = new ObjectMapper();
         return CryptoService.encrypt(om.writeValueAsBytes(Instant.now()), key);
+    }
+
+    public static Instant decryptTimestamp(byte[] providedTimestamp,byte[] key) throws GeneralSecurityException{
+        final ObjectMapper om = new ObjectMapper();
+        return om.readValue(CryptoService.decrypt(providedTimestamp, key), Instant.class);
     }
 }

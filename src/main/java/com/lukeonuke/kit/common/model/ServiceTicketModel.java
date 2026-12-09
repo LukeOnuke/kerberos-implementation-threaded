@@ -10,7 +10,7 @@ import java.time.Instant;
 @AllArgsConstructor
 @Getter
 public class ServiceTicketModel extends SignedMessage {
-    private String targetUsername;
+    private String username;
     private byte[] k_ab;
     private Instant issueTime;
     private Instant validUntil;
@@ -22,7 +22,7 @@ public class ServiceTicketModel extends SignedMessage {
     @Override
     protected byte[][] payloadFields() {
         return new byte[][]{
-                utf8(targetUsername),
+                utf8(username),
                 k_ab,
                 utf8(issueTime.toString()),
                 utf8(validUntil.toString())
