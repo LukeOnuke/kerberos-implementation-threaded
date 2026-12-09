@@ -23,7 +23,12 @@ public class ClientStateService {
 
     private final HashMap<String, TicketResponseModel> ticketBase = new HashMap<>();
     public TicketResponseModel getTicket(String username){
-        return ticketBase.get(username);
+        TicketResponseModel model = ticketBase.get(username);
+        if (model == null) {
+            KerberosClientService.ticketGrantingService(username);
+            return ticketBase.get(username);
+        }
+        return model;
     }
     public void addTicket(String username, TicketResponseModel ticket){
         ticketBase.put(username, ticket);

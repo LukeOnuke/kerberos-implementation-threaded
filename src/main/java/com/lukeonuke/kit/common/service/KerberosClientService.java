@@ -139,7 +139,7 @@ public class KerberosClientService {
             System.out.println(" ==> Result of ticketGrantingService(" + target + ") <== ");
             System.out.println("Service Ticket: " + TextService.hex(ticketResponse.serviceTicket));
             byte[] k_ab = ticketResponse.k_ab;
-            System.out.println("Session Key between Alice and " + target + ": " + TextService.hex(k_ab));
+            System.out.println("Session Key between " + css.getUsername() + " and " + target + ": " + TextService.hex(k_ab));
         });
     }
 }

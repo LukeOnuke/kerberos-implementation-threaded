@@ -33,6 +33,7 @@ public class Mailbox {
             try {
                 requestString = in.readLine();
                 RequestModel request = om.readValue(requestString, RequestModel.class);
+                System.out.println(requestString);
 
                 if (Objects.requireNonNull(request.getRequestType()) == RequestModel.RequestType.MAILBOX) {
                     out.println(

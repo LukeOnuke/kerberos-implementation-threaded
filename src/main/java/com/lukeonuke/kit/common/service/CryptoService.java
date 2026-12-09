@@ -46,12 +46,12 @@ public class CryptoService {
         return encrypt(om.writeValueAsBytes(plaintext), key);
     }
 
-    public <T> T decryptObject(byte[] cyphertext, byte[] key, Class<T> valueType) throws GeneralSecurityException {
+    public static  <T> T decryptObject(byte[] cyphertext, byte[] key, Class<T> valueType) throws GeneralSecurityException {
         final ObjectMapper om = new ObjectMapper();
         return om.readValue(CryptoService.decrypt(cyphertext, key), valueType);
     }
 
-    public <T> T decryptObject(byte[] cyphertext, byte[] key, TypeReference<T> valueTypeRef) throws GeneralSecurityException {
+    public static  <T> T decryptObject(byte[] cyphertext, byte[] key, TypeReference<T> valueTypeRef) throws GeneralSecurityException {
         final ObjectMapper om = new ObjectMapper();
         return om.readValue(CryptoService.decrypt(cyphertext, key), valueTypeRef);
     }

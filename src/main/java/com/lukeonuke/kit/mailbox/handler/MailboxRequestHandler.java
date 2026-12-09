@@ -3,6 +3,7 @@ package com.lukeonuke.kit.mailbox.handler;
 import com.lukeonuke.kit.common.model.MailboxRequest;
 import com.lukeonuke.kit.common.model.MailboxResponse;
 import com.lukeonuke.kit.common.model.ServiceTicketModel;
+import com.lukeonuke.kit.common.model.TicketResponseModel;
 import com.lukeonuke.kit.common.service.ClientStateService;
 import com.lukeonuke.kit.common.service.CryptoService;
 import com.lukeonuke.kit.mailbox.service.PostOfficeService;
@@ -21,27 +22,36 @@ public class MailboxRequestHandler implements ServerRequestHandler<MailboxReques
         final ClientStateService css = ClientStateService.getInstance();
         final byte[] ka = css.getKa();
 
-        final ServiceTicketModel serviceTicket = om.readValue(CryptoService.decrypt(mailboxRequest.getTicket(), ka), ServiceTicketModel.class);
-        serviceTicket.throwExceptionIfChecksumInvalid(ka);
-        if (!serviceTicket.isValid()) throw new SecurityException("Expired service ticket!");
-        if (!sender.equals(serviceTicket.getUsername())) throw new SecurityException("Presented user does not own the service ticket!");
+        ServiceTicketModel serviceTicket = CryptoService.decryptObject(mailboxRequest.getTicket(), ka, ServiceTicketModel.class);
+        serviceTicket.throwIfInvalid();
 
-        final byte[] serviceKey = serviceTicket.getK_ab();
+        byte[] serviceKey = serviceTicket.getK_ab();
 
         CryptoService.ensureTimestampFresh(mailboxRequest.getTimestamp(), serviceKey);
-        String targetUser = new String(CryptoService.decrypt(mailboxRequest.getTarget(), serviceKey));
+        String targetUser = CryptoService.decryptObject(mailboxRequest.getTarget(), serviceKey, String.class);
         ArrayList<byte[]> messages = om.readValue(CryptoService.decrypt(mailboxRequest.getMessage(), serviceKey), new TypeReference<ArrayList<byte[]>>() {});
 
+        // Procesuiranje odgovora
         MailboxResponse response = new MailboxResponse();
+        TicketResponseModel responseTicket = css.getTicket(sender); // Nabavi tiket (kljuc) za komunikaciju sa
+                                                                    // posaljiocem zahteva.
+        serviceKey = responseTicket.k_ab;                           // Nabavljeno
+
         PostOfficeService pos = PostOfficeService.getInstance();
         if(targetUser.equals(sender)){ // Ako su target i sender isti, vrati poruke korisnika
             response.setMail(pos.getPost(sender));
+            System.out.println("REQ_GET_POST");
         }else {
             pos.addPost(targetUser, messages);
             response.setMail(new ArrayList<>());
+            System.out.println("REQ_SET_POST");
         }
-        response.setTimestamp(CryptoService.generateTimestamp(serviceKey));
-        response.generateChecksum(serviceKey);
+        response.setTimestamp(CryptoService.generateTimestamp(serviceKey)); // Postavi timestamp
+        response.setTicket(responseTicket.serviceTicket);                   // Postavi tiket da bi primaoc ovog odgovora
+                                                                            // znao kako da ga desifruje.
+        response.generateChecksum(serviceKey);                              // Potpisi sa deljenim kljucem
+
+        // Posalji odgovor
         System.out.println(om.writeValueAsString(response));
         return response;
     }
