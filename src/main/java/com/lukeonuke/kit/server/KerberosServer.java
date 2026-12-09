@@ -9,6 +9,8 @@ import com.lukeonuke.kit.common.model.TicketRequestModel;
 import com.lukeonuke.kit.server.service.ConfigurationService;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.Objects;
+
 public class KerberosServer {
     public static void main(String[] args) {
         int port = 5656;
@@ -22,7 +24,9 @@ public class KerberosServer {
             String requestString = null;
             try {
                 requestString = in.readLine();
+                if(Objects.isNull(requestString)) return;
                 RequestModel request = om.readValue(requestString, RequestModel.class);
+                System.out.println("Received request " + request.getRequestType());
 
                 switch (request.getRequestType()) {
                     case KERBEROS_AS -> {

@@ -23,7 +23,6 @@ public class SocketServerService {
             while (true) {
                 // Wait for a client connection
                 Socket clientSocket = serverSocket.accept();
-                System.out.println("Established connection");
 
                 Thread handler = new Thread(() -> {
                     try (

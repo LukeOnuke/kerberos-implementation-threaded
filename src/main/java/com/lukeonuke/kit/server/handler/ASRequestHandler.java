@@ -27,8 +27,6 @@ public class ASRequestHandler implements ServerRequestHandler<TGTRequestModel, T
         ObjectMapper om = new ObjectMapper();
         Instant timestamp = om.readValue(CryptoService.decrypt(tgtRequest.encryptedTimestamp, passwordHash), Instant.class);
         if(Duration.between(timestamp, Instant.now()).abs().compareTo(Duration.ofMinutes(1)) < 1) {
-            System.out.println("REQ AUTH OK");
-
             // Generisanje Ticket Granting Ticket
             // Sa - Sesijski kljuc Alise
             byte[] sa = CryptoService.generateRandomArray(16);
@@ -40,6 +38,7 @@ public class ASRequestHandler implements ServerRequestHandler<TGTRequestModel, T
 
             TGTResponseModel response = new TGTResponseModel(tgt, sa_Ct);
             response.generateChecksum(sa);
+            System.out.println("ASRequest OK - TX TGTResponse for " + username);
             return response;
         }
         throw new SecurityException();

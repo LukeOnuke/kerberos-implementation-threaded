@@ -16,6 +16,11 @@ public class MailModel extends SignedMessage{
     private byte[] ticket;
     @Override
     protected byte[][] payloadFields() {
-        return new byte[0][];
+        return new byte[][]{
+                message,
+                utf8(sender),
+                timestamp,
+                ticket
+        };
     }
 }

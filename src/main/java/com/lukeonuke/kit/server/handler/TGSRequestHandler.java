@@ -43,6 +43,7 @@ public class TGSRequestHandler implements ServerRequestHandler<TicketRequestMode
                     CryptoService.encrypt(k_ab, sa)
             );
             responseModel.generateChecksum(sa); // Generisi potpisani checksum
+            System.out.println("TGSRequest OK - TX TicketResponseModel for " + identity.getUserName());
             return responseModel;
 
         }

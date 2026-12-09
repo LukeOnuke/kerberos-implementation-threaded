@@ -17,6 +17,12 @@ public class MailboxRequest extends SignedMessage {
     private byte[] ticket;
     @Override
     protected byte[][] payloadFields() {
-        return new byte[0][];
+        return new byte[][]{
+                utf8(user),
+                target,
+                message,
+                timestamp,
+                ticket
+        };
     }
 }

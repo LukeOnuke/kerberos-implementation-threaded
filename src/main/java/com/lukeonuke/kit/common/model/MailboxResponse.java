@@ -14,12 +14,11 @@ import java.util.ArrayList;
 public class MailboxResponse extends SignedMessage {
     byte[] timestamp;
     ArrayList<byte[]> mail;
-    byte[] ticket;
+
     @Override
     protected byte[][] payloadFields() {
         return new byte[][]{
-                timestamp,
-                ticket
+                timestamp
         };
     }
 }

@@ -22,17 +22,29 @@ public class KerberosClient {
         String password = scanner.nextLine();
         KerberosClientService.authentificationService(username, password);
 
-        System.out.println("Getting mail");
+        System.out.println("Fetching mail...");
         MailService.getMail();
+        System.out.println("Fetched mail!");
+        System.out.println("[=====================]");
         InboxService is = InboxService.getInstance();
         LinkedList<InboxedMessageModel> inbox = is.getInbox();
+        if (inbox.isEmpty()) System.out.println("No new messages!");
         while(!inbox.isEmpty()){
             InboxedMessageModel message = inbox.pop();
+            System.out.println("MESSAGE BEGIN from " + message.getSender());
             System.out.println(message.getMessage());
+            System.out.println("MESSAGE END");
+            System.out.println();
         }
-        System.out.println("Got mail");
+        System.out.println("[=====================]");
+
         System.out.println("Send mail to?");
-        MailService.sendFullyPackagedMail(scanner.nextLine(), "Gustavo message!");
-        System.out.println("sent mail mail");    }
+        String recipient = scanner.nextLine();
+        System.out.println("Mail content (must be one line)");
+        String message = scanner.nextLine();
+        MailService.sendFullyPackagedMail(recipient, message);
+        System.out.println("Sent message \"" + message +"\" to " + recipient + "@localhost");
+        System.out.println("Exiting!");
+    }
 }
 
