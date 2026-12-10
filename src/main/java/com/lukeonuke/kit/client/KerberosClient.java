@@ -31,7 +31,7 @@ public class KerberosClient {
         if (inbox.isEmpty()) System.out.println("No new messages!");
         while(!inbox.isEmpty()){
             InboxedMessageModel message = inbox.pop();
-            System.out.println("MESSAGE BEGIN from " + message.getSender());
+            System.out.println("MESSAGE BEGIN at " + message.getTimestamp() + " from " + message.getSender());
             System.out.println(message.getMessage());
             System.out.println("MESSAGE END");
             System.out.println();

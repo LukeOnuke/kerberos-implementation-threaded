@@ -17,17 +17,21 @@ public class KerberosServer {
         final ObjectMapper om = new ObjectMapper();
         ConfigurationService.getInstance();
 
+        // Inicijalizuj handlere za upite
         final ASRequestHandler asRequestHandler = new ASRequestHandler();
         final TGSRequestHandler tgsRequestHandler = new TGSRequestHandler();
 
+        // Pokreni server
         SocketServerService.startServer(port, (in, out) -> {
             String requestString = null;
             try {
+                // Procitaj zahtev
                 requestString = in.readLine();
                 if(Objects.isNull(requestString)) return;
                 RequestModel request = om.readValue(requestString, RequestModel.class);
                 System.out.println("Received request " + request.getRequestType());
 
+                // Prosledi zahtev handleru
                 switch (request.getRequestType()) {
                     case KERBEROS_AS -> {
                         TGTRequestModel tgtRequest = om.readValue(request.getRequestBody(), TGTRequestModel.class);
